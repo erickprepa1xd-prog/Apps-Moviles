@@ -21,22 +21,16 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 
 @Composable
 fun CameraScreen(
-    // Inyectamos el ViewModel. Si no se pasa uno, se crea uno nuevo automáticamente.
+
     viewModel: CameraViewModel = viewModel()
 ) {
-    // Escuchamos el estado del ViewModel.
-    // Cada vez que 'capturedImage' cambie, esta variable se actualiza y la pantalla se redibuja.
+
     val imageBitmap by viewModel.capturedImage.collectAsState()
 
-    // --- MAGIA DE LOS INTENTS ---
-    // rememberLauncherForActivityResult: Es un "puente" que espera a que otra actividad (la cámara) termine.
-    // ActivityResultContracts.TakePicturePreview(): Es un contrato prefabricado de Android que dice:
-    // "Voy a lanzar la cámara y espero que me devuelvas una imagen pequeña (thumbnail) en forma de Bitmap".
     val cameraLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.TakePicturePreview()
     ) { bitmap ->
-        // Este bloque se ejecuta CUANDO el usuario tomó la foto y regresó a tu app.
-        // Le pasamos el resultado al ViewModel.
+
         viewModel.onPhotoTaken(bitmap)
     }
 
@@ -49,25 +43,24 @@ fun CameraScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            text = "Práctica: Intents Cámara",
+            text = "Intents: Camara",
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(bottom = 32.dp)
         )
 
-        // Lógica de UI: Si hay imagen, muéstrala. Si es null, muestra texto.
         if (imageBitmap != null) {
             // !! es seguro aquí porque ya verificamos que no es null en el if
             Image(
                 bitmap = imageBitmap!!.asImageBitmap(),
-                contentDescription = "Foto tomada",
+                contentDescription = "Foto tomada con exito",
                 modifier = Modifier
                     .size(300.dp)
                     .padding(16.dp)
             )
         } else {
             Text(
-                text = "No has tomado ninguna foto",
+                text = "¡No tienes ninguna foto!",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp)
             )
@@ -77,7 +70,7 @@ fun CameraScreen(
 
         Button(
             onClick = {
-                // Aquí activamos el lanzador que configuramos arriba
+
                 cameraLauncher.launch()
             }
         ) {
